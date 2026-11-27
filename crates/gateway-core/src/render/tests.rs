@@ -179,7 +179,7 @@ fn socks_selection_ignores_malformed_unused_vless_uri() {
 }
 
 #[test]
-fn xray_outbound_enables_mux_for_lossy_paths() {
+fn xray_outbound_disables_mux_by_default() {
     let cfg = AppConfig {
         wan: gateway_model::InterfaceConfig {
             interface: "eth0".into(),
@@ -196,6 +196,11 @@ fn xray_outbound_enables_mux_for_lossy_paths() {
     };
     let raw = super::render_xray_with_secrets(&cfg, &secrets).expect("xray render");
     let value: serde_json::Value = serde_json::from_str(&raw).expect(&raw);
-    assert_eq!(value["outbounds"][0]["mux"]["enabled"], true);
-    assert_eq!(value["outbounds"][0]["mux"]["concurrency"], 8);
+    assert_eq!(value["outbounds"][0]["mux"]["enabled"], false);
+    assert!(value["outbounds"][0]["mux"].get("concurrency").is_none());
+    assert!(
+        value["outbounds"][0]["mux"]
+            .get("xudpConcurrency")
+            .is_none()
+    );
 }

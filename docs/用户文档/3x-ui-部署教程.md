@@ -295,7 +295,7 @@ openssl s_client -connect www.microsoft.com:443 -tls1_3 </dev/null 2>/dev/null |
 | 留空 | 客户端可以启用 **Mux**，大量短连接时表现更好 | 无 |
 | `xtls-rprx-vision` | 抗主动探测更强 | **不能与 Mux 同时使用** |
 
-Gateway-Kit 的 Xray 出口默认启用 Mux（`concurrency: 8`）。**服务端一旦设置 vision flow，客户端必须关闭 Mux**，否则连接失败。在丢包链路上 Mux 收益明显，建议保持 Flow 留空。
+Gateway-Kit 的 Xray 出口默认关闭 Mux。**服务端一旦设置 vision flow，客户端必须关闭 Mux**，否则连接失败。客户端若自行启用 Mux，应先验证对应节点的兼容性。
 
 保存后回到入站列表，确认状态为运行中。
 
@@ -479,7 +479,7 @@ x-ui update
 | 支持的传输 | 当前仅 `tcp`。WebSocket、gRPC 等会明确报错，不会静默忽略 |
 | 安全类型 | `reality` 或 `tls` |
 | 必需参数 | `uuid`、`sni`、`pbk`、`sid`（REALITY） |
-| Mux | 客户端默认启用；服务端启用 vision flow 时需在代码中关闭 |
+| Mux | Gateway-Kit Xray 出口默认关闭；服务端启用 vision flow 时客户端也必须关闭 |
 | 链接解析 | 未知的查询参数会被忽略，可在「计划与变更」页面核对 |
 
 ## 附录 C：连接地址用 IP 而不是域名
