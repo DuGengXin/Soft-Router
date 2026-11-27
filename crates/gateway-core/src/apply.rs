@@ -8,8 +8,11 @@ use crate::{
 };
 use gateway_model::{AppConfig, ApplyReason, ChangePlan, PlanStatus, Secrets};
 
+#[path = "apply/generated.rs"]
+mod generated;
 #[path = "apply/services.rs"]
 mod services;
+use generated::{backup_generated, restore_generated};
 use services::{start_data_plane_units, start_forwarding_unit, stop_data_plane_units};
 
 const SYSCTL_DROPIN: &str = "/etc/sysctl.d/99-gateway-kit.conf";
@@ -335,36 +338,6 @@ fn wait_for_tproxy(runner: &impl CommandRunner) {
         }
         std::thread::sleep(std::time::Duration::from_millis(200));
     }
-}
-
-fn backup_generated(paths: &Paths) -> Result<Option<std::path::PathBuf>, CoreError> {
-    if paths.generated_dir.exists() {
-        let dest = paths.backup_dir.join(format!("gen-{}", crate::unix_now()));
-        copy_dir(&paths.generated_dir, &dest)?;
-        return Ok(Some(dest));
-    }
-    Ok(None)
-}
-
-fn restore_generated(paths: &Paths, backup: &std::path::Path) -> Result<(), CoreError> {
-    if paths.generated_dir.exists() {
-        fs::remove_dir_all(&paths.generated_dir)?;
-    }
-    copy_dir(backup, &paths.generated_dir)
-}
-
-fn copy_dir(src: &std::path::Path, dst: &std::path::Path) -> Result<(), CoreError> {
-    fs::create_dir_all(dst)?;
-    for entry in fs::read_dir(src)? {
-        let entry = entry?;
-        let to = dst.join(entry.file_name());
-        if entry.file_type()?.is_dir() {
-            copy_dir(&entry.path(), &to)?;
-        } else {
-            fs::copy(entry.path(), to)?;
-        }
-    }
-    Ok(())
 }
 
 fn run_required(
